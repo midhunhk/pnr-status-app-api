@@ -18,7 +18,7 @@ export default defineConfig({
       external: [
         'express',
         'axios',
-        'cheerio',
+        'node-html-parser',
         'cookie-parser',
         'cors',
         'helmet',

@@ -1,5 +1,8 @@
 # Version History
 
+## Symmetrical Carnival 1.1.0, Dec 2026
+ - Move away from cheerio
+
 ## Symmetrical Carnival 1.0.1, Sep 2026
  - Upgrade to modern stack
 

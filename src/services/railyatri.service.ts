@@ -1,5 +1,5 @@
 import { AxiosRequestConfig } from 'axios';
-import * as cheerio from 'cheerio';
+import { parse } from 'node-html-parser';
 import { ServiceProvider } from './base.service.js';
 import { PassengerInfo, TrainDetails, TravelDetails } from '../schemas/pnr.schema.js';
 
@@ -21,18 +21,19 @@ export class RailYatriService implements ServiceProvider {
 
   parseResponse(response: unknown): Record<string, any> {
     const htmlContent = typeof response === 'string' ? response : String(response);
-    const $ = cheerio.load(htmlContent);
+    const root = parse(htmlContent);
+    const text = (selector: string) => root.querySelector(selector)?.text.trim() ?? '';
 
     const resultObj: Record<string, any> = {};
 
-    const trainNumberName = $('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.col-xs-12.train-info > a > p').text().trim();
+    const trainNumberName = text('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.col-xs-12.train-info > a > p');
     
     const parts = trainNumberName.split('-');
     const trainNo = parts[0] ? parts[0].trim() : '';
     const trainName = parts.length > 1 ? parts.slice(1).join('-').trim() : '';
 
-    const trainFrom = $('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.train-route > div:nth-child(1) > p.pnr-bold-txt').text().trim();
-    const trainTo = $('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.train-route > div:nth-child(2) > p.pnr-bold-txt').text().trim();
+    const trainFrom = text('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.train-route > div:nth-child(1) > p.pnr-bold-txt');
+    const trainTo = text('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.train-route > div:nth-child(2) > p.pnr-bold-txt');
 
     resultObj.trainDetails = {
       trainNo,
@@ -43,10 +44,10 @@ export class RailYatriService implements ServiceProvider {
 
     resultObj.passengersCount = 'Unavailable';
 
-    const travelDate = $('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.boarding-detls > div:nth-child(1) > p.pnr-bold-txt').text().trim();
-    const ticketClass = $('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.boarding-detls > div:nth-child(2) > p.pnr-bold-txt').text().trim();
-    const bookingStatus = $('#status > div:nth-child(2) > div:nth-child(1) > p').text().trim();
-    const currentStatus = $('#status > div:nth-child(2) > div:nth-child(2) > p').text().trim();
+    const travelDate = text('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.boarding-detls > div:nth-child(1) > p.pnr-bold-txt');
+    const ticketClass = text('#homepage-main-container > div.row > div.pnr-search-result-blk > div.pnr-search-result-info > div > div.boarding-detls > div:nth-child(2) > p.pnr-bold-txt');
+    const bookingStatus = text('#status > div:nth-child(2) > div:nth-child(1) > p');
+    const currentStatus = text('#status > div:nth-child(2) > div:nth-child(2) > p');
 
     resultObj.travelDetails = {
       boardingPoint: trainFrom,

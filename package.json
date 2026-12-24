@@ -21,20 +21,17 @@
   "author": "",
   "license": "ISC",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.19.0"
   },
   "dependencies": {
     "axios": "^1.22.0",
-    "cheerio": "^1.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.2.1",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
+    "node-html-parser": "^9.0.23",
     "zod": "^4.6.6"
-  },
-  "overrides": {
-    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.8",

@@ -1,5 +1,5 @@
 import { AxiosRequestConfig } from 'axios';
-import * as cheerio from 'cheerio';
+import { parse } from 'node-html-parser';
 import { ServiceProvider } from './base.service.js';
 
 export class SearchService implements ServiceProvider {
@@ -19,17 +19,11 @@ export class SearchService implements ServiceProvider {
 
   parseResponse(response: unknown): Array<{ text: string }> {
     const htmlContent = typeof response === 'string' ? response : String(response);
-    const $ = cheerio.load(htmlContent);
-    const resultObj: Array<{ text: string }> = [];
-
-    $('h3').each((_, element) => {
-      const text = $(element).text().trim();
-      if (text) {
-        resultObj.push({ text });
-      }
-    });
-
-    return resultObj;
+    const root = parse(htmlContent);
+    return root.querySelectorAll('h3')
+      .map((element) => element.text.trim())
+      .filter(Boolean)
+      .map((text) => ({ text }));
   }
 }
 
